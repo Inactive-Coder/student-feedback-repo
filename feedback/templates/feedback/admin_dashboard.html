@@ -1,0 +1,200 @@
+{% extends "feedback/base.html" %}
+{% block title %}Admin Dashboard — Course Feedback{% endblock %}
+
+{% block body %}
+<!-- ── Navbar ── -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">
+            <i class="bi bi-mortarboard-fill me-2"></i>Course Feedback <span class="badge bg-light text-primary ms-2">Admin</span>
+        </a>
+        <div class="d-flex align-items-center">
+            <span class="text-white me-3">
+                <i class="bi bi-shield-check me-1"></i> {{ user.username }}
+            </span>
+            <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<main class="container-fluid px-4 py-4" id="admin-dashboard">
+
+    <!-- ── Stats Cards ── -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card border-start border-primary border-4">
+                <div class="card-body">
+                    <p class="text-muted mb-1 small text-uppercase">Total Students</p>
+                    <h3 class="fw-bold mb-0" id="stat-students">0</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card border-start border-success border-4">
+                <div class="card-body">
+                    <p class="text-muted mb-1 small text-uppercase">Total Courses</p>
+                    <h3 class="fw-bold mb-0" id="stat-courses">0</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card border-start border-info border-4">
+                <div class="card-body">
+                    <p class="text-muted mb-1 small text-uppercase">Total Feedbacks</p>
+                    <h3 class="fw-bold mb-0" id="stat-feedbacks">0</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card border-start border-warning border-4">
+                <div class="card-body">
+                    <p class="text-muted mb-1 small text-uppercase">Average Rating</p>
+                    <h3 class="fw-bold mb-0" id="stat-avg-rating">0</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Tabs ── -->
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-courses">
+                <i class="bi bi-book me-1"></i> Manage Courses
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-feedback">
+                <i class="bi bi-chat-dots me-1"></i> All Feedback
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- ── Tab: Courses ── -->
+        <div class="tab-pane fade show active" id="tab-courses">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex gap-2 align-items-center">
+                            <h5 class="section-title mb-0 border-0 pb-0">Courses</h5>
+                            <select id="admin-semester-filter" class="form-select form-select-sm" style="width:160px">
+                                <option value="">All Semesters</option>
+                                {% for i in "12345678" %}
+                                <option value="{{ forloop.counter }}">Semester {{ forloop.counter }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="openAddCourseModal()">
+                            <i class="bi bi-plus-lg me-1"></i> Add Course
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-modern table-hover align-middle" id="admin-courses-table">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Name</th>
+                                    <th>Semester</th>
+                                    <th>Faculty</th>
+                                    <th>Avg Rating</th>
+                                    <th>Feedbacks</th>
+                                    <th style="width:120px">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="7" class="text-center text-muted">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Tab: All Feedback ── -->
+        <div class="tab-pane fade" id="tab-feedback">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="section-title">All Student Feedback</h5>
+                    <div class="table-responsive">
+                        <table class="table table-modern table-hover align-middle" id="admin-feedback-table">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Course</th>
+                                    <th>Rating</th>
+                                    <th>Comment</th>
+                                    <th>Date</th>
+                                    <th style="width:80px">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="6" class="text-center text-muted">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- ══════════════════════════════════════ -->
+<!-- Add/Edit Course Modal -->
+<!-- ══════════════════════════════════════ -->
+<div class="modal fade" id="courseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="course-modal-title">Add Course</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="course-form">
+                <div class="modal-body">
+                    <input type="hidden" id="course-id">
+
+                    <div class="mb-3">
+                        <label for="course-code" class="form-label">Course Code <span class="text-danger">*</span></label>
+                        <input type="text" id="course-code" class="form-control" placeholder="e.g. CS301" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="course-name" class="form-label">Course Name <span class="text-danger">*</span></label>
+                        <input type="text" id="course-name" class="form-control" placeholder="e.g. Data Structures" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="course-semester" class="form-label">Semester <span class="text-danger">*</span></label>
+                        <select id="course-semester" class="form-select" required>
+                            <option value="">— Select —</option>
+                            {% for i in "12345678" %}
+                            <option value="{{ forloop.counter }}">Semester {{ forloop.counter }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="course-faculty" class="form-label">Faculty Name</label>
+                        <input type="text" id="course-faculty" class="form-control" placeholder="e.g. Dr. Sharma">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="course-description" class="form-label">Description</label>
+                        <textarea id="course-description" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i> Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
